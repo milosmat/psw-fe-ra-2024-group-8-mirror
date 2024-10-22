@@ -93,15 +93,16 @@ export class TourManagementService {
   }
 
   createClub(club: ClubDTO): Observable<ClubDTO> {
-    return this.http.post<ClubDTO>(this.apiUrl, club);
+    return this.http.post<ClubDTO>(environment.apiHost + 'tourist/clubs', club);
+
   }
 
   updateClub(club: ClubDTO): Observable<ClubDTO> {
-    return this.http.put<ClubDTO>(`${this.apiUrl}/${club.id}`, club);
+    return this.http.put<ClubDTO>(environment.apiHost + 'tourist/clubs/' + club.id, club);
   }
 
   deleteClub(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    return this.http.delete<void>(`${this.clubUrl}/${id}`);
   }
 
 

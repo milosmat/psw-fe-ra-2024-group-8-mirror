@@ -1,5 +1,5 @@
 export interface ClubDTO {
-    id: number;
+    id?: number;
     name: string;
     description: string;
     photo : string;
