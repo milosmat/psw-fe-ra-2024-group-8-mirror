@@ -4,12 +4,13 @@ import {TourComponent} from "./tour/tour.component";
 import {FormsModule} from "@angular/forms";
 import {NgbPagination} from "@ng-bootstrap/ng-bootstrap";
 import {FaIconComponent} from "@fortawesome/angular-fontawesome";
-
+import { ClubsComponent } from './club/club.component';
 
 
 @NgModule({
   declarations: [
     TourComponent,
+    ClubsComponent
   ],
   imports: [
     CommonModule,
@@ -19,6 +20,7 @@ import {FaIconComponent} from "@fortawesome/angular-fontawesome";
   ],
   exports: [
     TourComponent,
+    ClubsComponent
   ]
 })
 export class TourAuthoringModule { }

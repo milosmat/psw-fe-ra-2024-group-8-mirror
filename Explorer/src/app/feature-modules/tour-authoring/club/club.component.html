@@ -1,0 +1,25 @@
+<div id="clubs">
+    <p>Clubs</p>
+    <hr>
+    <div id="clubs-details">
+    <div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Photo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let cl of clubs">
+                    <td>{{cl.name}}</td>
+                    <td>{{cl.description}}</td>
+                    <td>{{cl.photo}}</td>
+                </tr>               
+            </tbody>
+        </table>
+    </div>
+   
+    </div>
+</div>
