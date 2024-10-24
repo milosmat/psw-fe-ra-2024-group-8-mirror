@@ -26,6 +26,7 @@ export class BlogComponent implements OnInit{
     this.getBlogs();
     this.authService.user$.subscribe(user => {
       this.user = user;
+      console.log(this.user);
     });
     if(this.user?.role === 'tourist'){
       this.isTourist=true;
@@ -63,6 +64,8 @@ export class BlogComponent implements OnInit{
   onAddClicked(): void {
     this.shouldRenderBlogForm = true;
     this.shouldEdit = false;
+    console.log(this.shouldRenderBlogForm);
+
   }
 
   onEditClicked(blog: Blog): void {

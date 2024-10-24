@@ -17,6 +17,7 @@ import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
 import { TourComponent } from './feature-modules/tour-authoring/tour/tour.component';
 import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
 import { ReactiveFormsModule } from '@angular/forms';
+import { MarkdownModule } from 'ngx-markdown';
 
 @NgModule({
   declarations: [
@@ -36,7 +37,8 @@ import { ReactiveFormsModule } from '@angular/forms';
     HttpClientModule,
     FontAwesomeModule,
     HttpClientModule,
-    ReactiveFormsModule 
+    ReactiveFormsModule, 
+    BlogModule
   ],
   providers: [
     {
