@@ -29,6 +29,7 @@ export class StartTourComponent implements OnInit, OnDestroy {
   reviews: TourReview[] = [];
   userId: number = 0;
   showReviewForTour = false;
+  showReviewForm = false;
   review: TourReview = {
     id: 1,
     rating: 0,
@@ -72,7 +73,29 @@ export class StartTourComponent implements OnInit, OnDestroy {
       const execution = JSON.parse(savedExecution) as TourExecution;
       this.executionId = execution.id;
       this.startCheckingVisitedCheckpoints(userId);
+      this.startTrackingTourProgress();
     }
+    this.review = {
+      id: 1,
+      rating: 0,
+      comment: '',
+      tourDate: new Date(),
+      reviewDate: new Date(),
+      images: [],
+      tour: {
+        id: 1,
+        name: '',
+        description: '',
+        weight: '',
+        tags: [],
+        status: 0,
+        price: 0,
+        lengthInKm: 0,
+        equipments: [],
+        tourCheckpoints: []
+      },
+      personn: { userId: this.userId, name: 'string', email: 'test@test.com', surname: 'string' }
+    };
   }
 
   ngOnDestroy(): void {
@@ -94,7 +117,8 @@ export class StartTourComponent implements OnInit, OnDestroy {
 
 
   submitReview(): void {
-    this.review = {...this.review, personn: { userId: this.userId, name: 'string', email: 'test.test.com', surname: 'string' }};
+    this.userId = this.authService.user$.getValue().id;
+    this.review = {...this.review, personn: { userId: this.userId, name: 'string', email: 'test@test.com', surname: 'string' }};
     this.tourExecutionService.addReview(this.activeTourExecution!.tourId, this.review).subscribe(
       () => {
         this.showAlert('Review submitted successfully.');
@@ -180,7 +204,7 @@ export class StartTourComponent implements OnInit, OnDestroy {
                     this.activeTourExecution = existingExecution;
                     this.executionId = existingExecution.id;
                     this.tours = this.tours.filter(tour => tour.id === this.activeTourExecution?.tourId);
-
+                    this.startTrackingTourProgress();
                 },
                 (error) => {
                     console.warn('Tour execution not found on server, clearing local storage.');
@@ -243,6 +267,7 @@ export class StartTourComponent implements OnInit, OnDestroy {
                                               this.tours = this.tours.filter(tour => tour.id === tourId);*/
 
                             this.startCheckingVisitedCheckpoints(userId);
+                            this.startTrackingTourProgress();
                         } else {
                             console.error('No execution ID returned from startTourExecution');
                             this.errorMessage = 'Failed to start the tour. Please try again.';
@@ -286,6 +311,7 @@ export class StartTourComponent implements OnInit, OnDestroy {
                     localStorage.removeItem('activeTourExecution');
                     this.activeTourExecution = null;
                     this.loadTours();
+                    this.stopCheckingVisitedCheckpoints();
                 },
                 (error) => {
                     console.error('Error abandoning tour:', error);
@@ -324,10 +350,9 @@ export class StartTourComponent implements OnInit, OnDestroy {
     );
   }
 
-  // Dodato: Provera mogućnosti slanja recenzije
-  checkReviewEligibility(): void {
-    if (!this.activeTourExecution) {
-      return;
+  stopCheckingVisitedCheckpoints(): void {
+    if (this.checkIntervalSubscription) {
+      this.checkIntervalSubscription.unsubscribe();
     }
   }
 
@@ -336,4 +361,49 @@ export class StartTourComponent implements OnInit, OnDestroy {
     this.showReviewForTour = !this.showReviewForTour;
   }
 
+
+  startTrackingTourProgress(): void {
+    const userId = this.authService.user$.getValue().id;
+    const tourId = 1;
+
+    this.checkIntervalSubscription = interval(10000) // Poziva se svakih 10 sekundi
+      .pipe(
+        switchMap(() => {
+          console.log('Checking tour status...');
+          return this.tourExecutionService.getTourExecutionStatus(tourId, userId);
+        }) // Pozivamo API
+      )
+      .subscribe(
+        (response: TourExecution) => {
+          this.visitedCheckpoints = response.visitedCheckpoints;
+          this.executionId = response.id;
+          this.calculateTourProgress(response);
+        },
+        error => {
+          console.error('Error fetching tour status:', error);
+        }
+      );
+  }
+
+  calculateTourProgress(execution: TourExecution): void {
+    if (!execution || !execution.visitedCheckpoints) {
+      return;
+    }
+
+    var totalCheckpoints:number = 0;
+    this.tourExecutionService.getTourCheckpoints(execution.tourId).subscribe(
+      (checkpoints) => {
+        totalCheckpoints = checkpoints.length;
+        const visitedCheckpointsCount = this.visitedCheckpoints.length;
+        const progress = (visitedCheckpointsCount / totalCheckpoints) * 100;
+
+        console.log('Tour progress:', progress);
+
+        if (progress >= 35) {
+          this.showReviewForm = true;
+        }
+      });
+
+
+  }
 }

@@ -92,5 +92,7 @@ import { TouristPositionDto } from 'src/app/feature-modules/tour-execution/model
     return this.http.get<string>(`${environment.apiHost}tourist/tour-executions/${executionId}/checkpoint/${checkpointId}/secret`);
   }
 
-  
+  getTourCheckpoints(tourId: number): Observable<MapLocation[]> {
+    return this.http.get<MapLocation[]>(`${environment.apiHost}tourist/tour-executions/${tourId}/checkpoints`);
+  }
 }
