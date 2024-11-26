@@ -12,4 +12,5 @@ export interface EncounterDTO {
   publishedDate?: string; // JSON datumi se obično parsiraju kao string
   archivedDate?: string;
   authorId: number;
+  image?: string;
 }

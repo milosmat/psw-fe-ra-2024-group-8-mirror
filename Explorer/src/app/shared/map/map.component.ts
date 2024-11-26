@@ -1,9 +1,9 @@
-import { Component, AfterViewInit, Input, Output, EventEmitter  } from '@angular/core';
+import { Component, AfterViewInit, Input, Output, EventEmitter } from '@angular/core';
 import * as L from 'leaflet';
-import {MapService} from "./map.service";
+import { MapService } from "./map.service";
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
-import {EncounterDTO} from "../model/encounter";
+import { EncounterDTO } from "../model/encounter";
 import { Renderer2 } from '@angular/core';
 
 @Component({
@@ -26,7 +26,7 @@ export class MapComponent implements AfterViewInit {
   @Input() waypoints: { lat: number, lng: number }[] = [];
   @Input() uniqueId: string = '';
   @Input() isModalMap: boolean = false;
-  @Input() initialCheckpoint: {lat?: number, lng?: number} = {};
+  @Input() initialCheckpoint: { lat?: number, lng?: number } = {};
   @Input() encounters: EncounterDTO[] = [];
 
   @Output() mapClick = new EventEmitter<{ lat: number, lng: number }>();
@@ -88,7 +88,7 @@ export class MapComponent implements AfterViewInit {
     }
   }
 
-//string adresa, grad
+  //string adresa, grad
   search(address: string): void {
     this.mapService.search(address).subscribe({
       next: (result) => {
@@ -149,7 +149,7 @@ export class MapComponent implements AfterViewInit {
         resolve(lengthInKm);
       });
     });
-}
+  }
 
   private touristIcon = L.icon({
     iconUrl: 'assets/tourist.png',
@@ -170,48 +170,144 @@ export class MapComponent implements AfterViewInit {
     this.markers = [];
 
     encounters.forEach(encounter => {
-      const { location, name, description } = encounter;
+      const { location, name, description, image } = encounter;
       if (location) {
         const marker = L.marker([location.latitude, location.longitude], { icon: encounterIcon })
           .addTo(this.map);
-          marker.bindPopup('<div id="popup-content"></div>');
-          //marker.bindPopup(`<strong>${name}</strong><br>${description}<br>`);
+        marker.bindPopup(`
+            <div id="popup-content" 
+                 style="display: flex; flex-direction: column; align-items: center; padding-right: 290px;
+                 width:600px;">
+            </div>
+          `);
 
-          marker.on('popupopen', () => {
-            const popupContent = document.getElementById('popup-content');
-            if (popupContent) {
-              // Add name and description
-              popupContent.innerHTML = `
-                <strong>${name}</strong><br>
-                ${description}
-              `;
-    
-              // Add the button conditionally
-              if (encounter.type === 'MISC') {
-                const button = this.renderer.createElement('button');
-                button.className = 'add-me-btn';
-                button.textContent = 'Set Completed';
-                if(this.currentLocation){
-                  
-                  if (this.calculateDistance({lat: encounter.location.latitude, lng: encounter.location.longitude},this.currentLocation)*1000 > 100) {
-                    this.renderer.setAttribute(button, 'disabled', 'true');
-                    console.log("Distance: " + this.calculateDistance({lat: encounter.location.latitude, lng: encounter.location.longitude},this.currentLocation)*1000)
-                
-                  }
-                }
-                this.renderer.listen(button, 'click', () => this.setCompleted(encounter)); // Add click listener
-                this.renderer.appendChild(popupContent, button);
-              }
+        marker.on('popupopen', () => {
+          const popupContent = document.getElementById('popup-content');
+          if (popupContent) {
+            // Add name and description
+            popupContent.innerHTML = `
+                      <strong style="font-size: 1.2em; margin-bottom: 10px;">${name}</strong>
+                      <p style="margin: 5px 0;">${description}</p>`;
+
+            if (encounter.type === 'LOCATION') {
+              this.handleLocationEncounter(encounter, popupContent);
             }
-          });
+            // Add the button conditionally
+            if (encounter.type === 'MISC') {
+              const button = this.renderer.createElement('button');
+              button.className = 'add-me-btn';
+              button.textContent = 'Set Completed';
+              if (this.currentLocation) {
+
+                if (this.calculateDistance({ lat: encounter.location.latitude, lng: encounter.location.longitude }, this.currentLocation) * 1000 > 100) {
+                  this.renderer.setAttribute(button, 'disabled', 'true');
+                  console.log("Distance: " + this.calculateDistance({ lat: encounter.location.latitude, lng: encounter.location.longitude }, this.currentLocation) * 1000)
+
+                }
+              }
+              this.renderer.listen(button, 'click', () => this.setCompleted(encounter)); // Add click listener
+              this.renderer.appendChild(popupContent, button);
+            }
+          }
+        });
 
         this.markers.push(marker);
       }
     });
   }
+  private handleLocationEncounter(encounter: EncounterDTO, popupContent: HTMLElement): void {
+    const goalIcon = L.icon({
+      iconUrl: 'assets/goal.png',
+      iconSize: [32, 32],
+      iconAnchor: [16, 32],
+      popupAnchor: [0, -32]
+    });
+
+    const { location, image } = encounter;
+    const radius = 100; // Radius in meters
+
+    // Add a circle to the map
+    const circle = L.circle([location.latitude, location.longitude], {
+      color: 'blue',
+      fillColor: 'lightblue',
+      fillOpacity: 0.4,
+      radius: radius
+    }).addTo(this.map);
+
+    const img = document.createElement('img');
+
+    if (image) {
+      img.src = image;
+      img.style.width = '300px'; // Image scales naturally based on its size
+      img.style.height = '300px';
+      img.style.marginTop = '15px'; // Space between text and image
+      img.style.display = 'none'; // Initially hide the image
+      popupContent.appendChild(img);
+    }
+    // Create the button
+    const button = this.renderer.createElement('button');
+    button.className = 'add-me-btn';
+    button.textContent = 'Activate encounter';
+
+    // Disable the button if distance is greater than the radius
+    if (this.currentLocation) {
+      if (this.calculateDistance(
+        { lat: location.latitude, lng: location.longitude },
+        this.currentLocation
+      ) * 1000 > radius) {
+        this.renderer.setAttribute(button, 'disabled', 'true');
+        console.log("Distance: " + this.calculateDistance(
+          { lat: location.latitude, lng: location.longitude },
+          this.currentLocation
+        ) * 1000);
+      }
+    }
+
+    // Add the click listener to the button
+    this.renderer.listen(button, 'click', () => {
+      this.activate(encounter); // Call your activate logic
+      img.style.display = 'block'; // Show the image after activation
+
+      // Add a new marker 40 meters south
+      const offsetLatitude = 40 / 111111; // 40 meters south in degrees
+      const newMarker = L.marker(
+        [location.latitude - offsetLatitude, location.longitude],
+        { icon: goalIcon } // Replace goalIcon with your desired icon
+      ).addTo(this.map);
+
+      const checkProximity = setInterval(() => {
+        if (this.currentLocation) {
+          const distanceToMarker = this.calculateDistance(
+            { lat: location.latitude - offsetLatitude, lng: location.longitude },
+            this.currentLocation
+          ) * 1000; // Convert to meters
+
+          console.log(`Distance to new marker: ${distanceToMarker} meters`);
+
+          if (distanceToMarker <= 5) { // If within 10 meters
+            clearInterval(checkProximity); // Stop further checks
+            console.log('User is near the marker. Starting countdown.');
+
+            // Start a 30-second countdown
+            setTimeout(() => {
+              alert('Victory!'); // Display victory message after 30 seconds
+            }, 30000);
+          }
+        }
+      }, 1000);
+    });
+
+    // Append the button to the popup
+    this.renderer.appendChild(popupContent, button);
+  }
+
+
   setCompleted(encounter: any) {
     console.log(`Set Completed clicked for:`, encounter);
     // Your logic here
+  }
+  activate(encounter: any) {
+    ;
   }
   private calculateDistance(location1: { lat: number; lng: number }, location2: { lat: number; lng: number }): number {
     const R = 6371; // Earth's radius in kilometers
@@ -219,19 +315,19 @@ export class MapComponent implements AfterViewInit {
     const lng1 = location1.lng;
     const lat2 = location2.lat;
     const lng2 = location2.lng;
-  
+
     const dLat = this.degreesToRadians(lat2 - lat1);
     const dLng = this.degreesToRadians(lng2 - lng1);
-  
+
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos(this.degreesToRadians(lat1)) * Math.cos(this.degreesToRadians(lat2)) *
       Math.sin(dLng / 2) * Math.sin(dLng / 2);
-  
+
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c; // Distance in kilometers
   }
-  
+
   private degreesToRadians(degrees: number): number {
     return degrees * (Math.PI / 180);
   }
@@ -250,7 +346,7 @@ export class MapComponent implements AfterViewInit {
     return this.currentLocation;
   }
 
-// dobijem nazad lat long kad kliknem na mapu
+  // dobijem nazad lat long kad kliknem na mapu
   registerOnClick(): void {
     this.map.on('click', (e: any) => {
       const coord = e.latlng;
