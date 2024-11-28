@@ -8,13 +8,17 @@ import { MarketComponent } from './market/market.component';
 import { RouterModule } from '@angular/router';
 import { ShoppingCartComponent } from './shopping-cart/shopping-cart.component';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { PacagePublishedComponent } from './pacage-published/pacage-published.component';
+import { MyTourPacagesComponent } from './my-tour-pacages/my-tour-pacages.component';
 
 @NgModule({
   declarations: [
     TourPreferencesComponent,
     TourPreferencesFormComponent,
     MarketComponent,
-    ShoppingCartComponent
+    ShoppingCartComponent,
+    PacagePublishedComponent,
+    MyTourPacagesComponent
   ],
   imports: [
     CommonModule,

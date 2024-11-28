@@ -26,6 +26,8 @@ import { TourProblemsComponent } from 'src/app/feature-modules/administration/to
 import { ShoppingCartComponent } from 'src/app/feature-modules/marketplace/shopping-cart/shopping-cart.component';
 import { HomePageComponent } from 'src/app/feature-modules/layout/home-page/home-page.component';
 import { ToursListComponent } from 'src/app/feature-modules/layout/tours-list/tours-list.component';
+import { PacagePublishedComponent } from 'src/app/feature-modules/marketplace/pacage-published/pacage-published.component';
+import { MyTourPacagesComponent } from 'src/app/feature-modules/marketplace/my-tour-pacages/my-tour-pacages.component';
 
 
 const routes: Routes = [
@@ -58,7 +60,10 @@ const routes: Routes = [
   {path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard],},
   {path: 'home-page', component: HomePageComponent},
   {path: 'tour-list', component: ToursListComponent},
-  {path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard],}
+  {path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard],},
+  {path: 'pacage-published', component: PacagePublishedComponent, canActivate: [AuthGuard],},
+  {path: 'my-tour-pacages', component: MyTourPacagesComponent, canActivate: [AuthGuard],}
+
 
 ];
 

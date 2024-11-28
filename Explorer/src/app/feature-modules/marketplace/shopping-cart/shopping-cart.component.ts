@@ -10,21 +10,20 @@ import { User } from 'src/app/infrastructure/auth/model/user.model';
   styleUrls: ['./shopping-cart.component.css']
 })
 export class ShoppingCartComponent implements OnInit {
-  shoppingCart: ShoppingCartDTO | null = null;  // Shopping cart podaci
-  touristId: number | null = null;  // ID korisnika (turista)
-  user: User | undefined;  // Ulogovani korisnik
-  errorMessage: string | null = null;  // Greška pri učitavanju
-  removeErrorMessage: string | null = null;  // Greška pri brisanju ture
+  shoppingCart: ShoppingCartDTO | null = null;  
+  touristId: number | null = null;  
+  user: User | undefined;  
+  errorMessage: string | null = null;  
+  removeErrorMessage: string | null = null;  
 
   constructor(private service: MarketplaceService, private authService: AuthService) {}
 
   ngOnInit(): void {
-    // Učitavanje podataka o ulogovanom korisniku
     this.authService.user$.subscribe(user => {
       this.user = user;
       if (user) {
-        this.touristId = user.id;  // Koristimo ID korisnika iz ulogovanog korisnika
-        this.loadShoppingCart();  // Ako je korisnik ulogovan, učitavamo shopping karticu
+        this.touristId = user.id;  
+        this.loadShoppingCart();  
       }
     });
   }
@@ -39,17 +38,16 @@ export class ShoppingCartComponent implements OnInit {
     this.service.getShoppingCart(this.touristId).subscribe({
       next: (cart) => {
         this.shoppingCart = cart;
-        this.errorMessage = null;  // Resetujemo grešku ako je učitavanje uspešno
+        this.errorMessage = null;  
       },
       error: (err) => {
         console.error('Error loading shopping cart', err);
-        this.shoppingCart = null;  // Resetujemo shopping cart u slučaju greške
+        this.shoppingCart = null;  
         this.errorMessage = 'There was an error loading your shopping cart. Please try again later.';
       }
     });
   }
 
-  // Metoda za brisanje ture iz shopping kartice
   removeTour(tourId: number): void {
     if (!this.touristId) {
       this.removeErrorMessage = 'User not logged in';
@@ -58,12 +56,30 @@ export class ShoppingCartComponent implements OnInit {
 
     this.service.removeTourFromCart(this.touristId, tourId).subscribe({
       next: () => {
-        this.removeErrorMessage = null;  // Resetujemo grešku nakon uspešnog brisanja
-        this.loadShoppingCart();  // Ponovo učitavamo shopping karticu
+        this.removeErrorMessage = null;  
+        this.loadShoppingCart();  
       },
       error: (err) => {
         console.error('Error removing tour from cart', err);
         this.removeErrorMessage = 'There was an error removing the tour from your cart. Please try again later.';
+      }
+    });
+  }
+
+  removeBundle(bundleId: number): void {
+    if (!this.touristId) {
+      this.removeErrorMessage = 'User not logged in';
+      return;
+    }
+
+    this.service.removeBundleFromCart(this.touristId, bundleId).subscribe({
+      next: () => {
+        this.removeErrorMessage = null;
+        this.loadShoppingCart();  
+      },
+      error: (err) => {
+        console.error('Error removing bundle from cart', err);
+        this.removeErrorMessage = 'There was an error removing the bundle from your cart. Please try again later.';
       }
     });
   }
@@ -78,7 +94,7 @@ export class ShoppingCartComponent implements OnInit {
     if (!confirmed) {
       return; 
     }
-  
+
     this.service.checkout(this.touristId).subscribe({
       next: () => {
         this.errorMessage = null;
@@ -92,4 +108,3 @@ export class ShoppingCartComponent implements OnInit {
     });
   }
 }
-

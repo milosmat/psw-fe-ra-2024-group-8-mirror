@@ -1,0 +1,35 @@
+.purchased-bundles {
+    margin: 20px;
+  }
+  
+  .bundle-item {
+    padding: 10px;
+    border: 1px solid #ccc;
+    margin-bottom: 10px;
+  }
+  
+  .bundle-name {
+    font-size: 1.2em;
+    font-weight: bold;
+  }
+  
+  .bundle-price {
+    margin-left: 10px;
+    font-size: 1.1em;
+  }
+  
+  .bundle-tours ul {
+    list-style-type: none;
+    padding-left: 0;
+  }
+  
+  .bundle-tours li {
+    font-size: 0.9em;
+    margin-left: 10px;
+  }
+  
+  h4 {
+    font-size: 1.1em;
+    margin-top: 10px;
+  }
+  

@@ -1,0 +1,24 @@
+<div class="purchased-bundles" *ngIf="purchasedBundles.length > 0; else noBundles">
+    <h2>Purchased Bundles</h2>
+    <ul>
+      <li *ngFor="let bundle of purchasedBundles">
+        <div class="bundle-item">
+          <span class="bundle-name">{{ bundle.name }}</span>
+          <span class="bundle-price">{{ bundle.customPrice | currency }}</span>
+          <div class="bundle-tours">
+            <h4>Tours in this Bundle:</h4>
+            <ul>
+              <li *ngFor="let tour of bundle.tours">
+                {{ tour.name }} - {{ tour.price | currency }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+  
+  <ng-template #noBundles>
+    <p>No purchased bundles available.</p>
+  </ng-template>
+  

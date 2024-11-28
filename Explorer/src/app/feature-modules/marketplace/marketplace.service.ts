@@ -8,6 +8,7 @@ import {TourDTO} from "../tour-authoring/model/tour.model";
 import {CheckpointDTO} from "../tour-authoring/model/checkpoint.model";
 import { TourProblem } from './model/tour-problem';
 import { ShoppingCartDTO, ShoppingCartItemDTO } from './model/shopping-cart';
+import { BundleDTO } from './model/pacage-publish';
 
 @Injectable({
   providedIn: 'root'
@@ -74,4 +75,20 @@ export class MarketplaceService {
     return this.http.post<any>(`${environment.apiHost}tourist/shoppingcart/checkout/${touristId}`, {});
     }
 
+    getPublishedBundles(): Observable<BundleDTO[]> {
+      return this.http.get<BundleDTO[]>(`${environment.apiHost}tourist/bundles/publishedboundles`);
+    }
+
+    addBundleToCart(touristId: number, bundleToAdd: any): Observable<any> {
+      return this.http.post<any>(`${environment.apiHost}tourist/shoppingcart/add-bundle/${touristId}`, bundleToAdd);
+    }
+
+    removeBundleFromCart(touristId: number, bundleId: number): Observable<any> {
+      return this.http.delete<any>(`${environment.apiHost}tourist/shoppingcart/remove-bundle/${touristId}/${bundleId}`);
+    }
+
+    getPurchasedBundles(touristId: number): Observable<BundleDTO[]> {
+      return this.http.get<BundleDTO[]>(`${environment.apiHost}tourist/shoppingcart/purchased-bundles/${touristId}`);
+    }
+    
 }
