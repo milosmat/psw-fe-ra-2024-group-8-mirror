@@ -7,13 +7,16 @@ import {FaIconComponent} from "@fortawesome/angular-fontawesome";
 import { ObjectComponent } from './object/object.component';
 import {SharedModule} from "../../shared/shared.module";
 import { ClubsComponent } from './club/club.component';
-
+import { AvailableClubsComponent } from './available-clubs/available-clubs.component';
+import { BundleComponent } from './bundle/bundle.component';
 
 @NgModule({
   declarations: [
     TourComponent,
     ObjectComponent,
-    ClubsComponent
+    ClubsComponent,
+    AvailableClubsComponent,
+    BundleComponent
 
   ],
   imports: [
@@ -26,7 +29,8 @@ import { ClubsComponent } from './club/club.component';
   exports: [
     TourComponent,
     ObjectComponent,
-    ClubsComponent
+    ClubsComponent,
+    BundleComponent
   ]
 })
 export class TourAuthoringModule { }

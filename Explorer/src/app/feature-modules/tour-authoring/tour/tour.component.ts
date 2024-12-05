@@ -9,6 +9,11 @@ import { CheckpointDTO } from "../model/checkpoint.model"; // Import Router
 import { MapComponent } from "../../../shared/map/map.component";
 import { forkJoin } from 'rxjs';
 import { TransportType, TravelTimeDTO } from '../model/travelTime.model';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { DailyAgendaDTO } from '../model/DailyAgendaDTO.model';
+import { EncounterDTO } from 'src/app/shared/model/encounter';
+import { Encounter } from '../../administration/model/encounter.model';
+import { Tour } from '../../tour-execution/model/review.model';
 
 @Component({
   selector: 'xp-tour',
@@ -23,6 +28,8 @@ export class TourComponent implements OnInit {
   availableEquipment: Equipment[] = [];
   selectedEquipmentIds: number[] = [];
   selectedTourTravelTimes: TravelTimeDTO[] = [];
+  selectedTourDailyAgendas: DailyAgendaDTO[] = [];
+  encounters: Encounter[] = []; 
   selectedTour: any = null;
   lengthInKm: number;
   totalCount: number = 0;
@@ -30,6 +37,11 @@ export class TourComponent implements OnInit {
   currentPage: number = 1;
   pageSize: number = 10;
   modalTitle: string = '';
+  userId: number =0;
+  newBetweenDestination: string = '';
+  encounterStatuses = ['DRAFT', 'ACTIVE', 'ARCHIVED'];
+  encounterTypes = ['SOCIAL', 'LOCATION', 'MISC'];
+  selectedCheckpoint: CheckpointDTO | null = null;
   tour: TourDTO = {
     id: 0,
     name: '',
@@ -43,7 +55,8 @@ export class TourComponent implements OnInit {
     archivedDate: undefined,
     equipments: [],
     tourCheckpoints: [],
-    travelTimes: []
+    travelTimes: [],
+    authorId: 0
   };
   newCheckpoint: CheckpointDTO = {
     id: 0,
@@ -51,12 +64,31 @@ export class TourComponent implements OnInit {
     checkpointDescription: '',
     latitude: undefined,
     longitude: undefined,
-    image: ''
+    image: undefined,
   };
   newTravelTime: TravelTimeDTO = {
     time: 0,
     transportType: 0
   }
+  newDailyAgenda: DailyAgendaDTO = {
+    day: 0,
+    startDestination: '',
+    betweenDestinations: [] as string[],
+    endDestination: '',
+    description: ''
+  }
+  newEncounter: EncounterDTO = {
+    id: 0,
+    name: '',
+    description: '',
+    location: { latitude: 0, longitude: 0 },
+    xp: 0,
+    status: 'DRAFT',
+    type: 'SOCIAL',
+    authorId: 0,
+    usersWhoCompletedId: [],
+    isRequired: false
+  };
 
   @Output() waypointsChanged = new EventEmitter<{ lat: number, lng: number }[]>();
 
@@ -64,8 +96,10 @@ export class TourComponent implements OnInit {
   @ViewChild('checkpointModal') checkpointModal!: TemplateRef<any>;
   @ViewChild('equipmentModal') equipmentModal!: TemplateRef<any>;
   @ViewChild('travelTimeModal') travelTimeModal!: TemplateRef<any>;
+  @ViewChild('dailyAgendaModal') dailyAgendaModal!: TemplateRef<any>;
   @ViewChild('modalMap') modalMapComponent!: MapComponent;
   @ViewChild("mapa") mapa!: MapComponent;
+  @ViewChild('encounterModal') encounterModal!: TemplateRef<any>;
 
   private modalRef!: NgbModalRef;
   tagsInput: string = '';
@@ -73,27 +107,69 @@ export class TourComponent implements OnInit {
   constructor(
     private tourService: TourManagementService,
     private modalService: NgbModal,
-    private router: Router // Inject Router
+    private router: Router, // Inject Router
+    private authService: AuthService
   ) {
     this.loadAvailableEquipment();
+    //this.loadEncounters();
+  }
+  
+  addBetweenDestination() {
+    if (this.newBetweenDestination.trim()) {
+      this.newDailyAgenda.betweenDestinations.push(this.newBetweenDestination);
+      this.newBetweenDestination = ''; // Clear the input
+    }
   }
 
+  // Method to remove a destination from the list
+  removeBetweenDestination(index: number) {
+    this.newDailyAgenda.betweenDestinations.splice(index, 1);
+  }
   selectTour(tour: any): void {
     this.selectedTour = tour;
+    console.log("Selected tour status: " + this.selectedTour.status)
     this.selectedTourCheckpoints = tour.tourCheckpoints;
-    this.getCheckpointsByTourId(tour.id);
     this.getEquipmentByTourId(tour.id);
+    this.loadEncounters();
+    
   }
 
+  onImageSelected(event: Event): void {
+    const fileInput = event.target as HTMLInputElement;
+  
+    if (fileInput.files && fileInput.files[0]) {
+      const file = fileInput.files[0];
+  
+      // Create a FileReader to read the file as base64
+      const reader = new FileReader();
+  
+      reader.onloadend = () => {
+        // The result is the base64 string representation of the file
+        const base64Image = reader.result as string;
+  
+        // Store the base64 string in the newCheckpoint.image property
+        this.newCheckpoint.image = base64Image;
+  
+        console.log("Selected file as base64:", base64Image);
+      };
+  
+      // Read the file as base64 (this gives us the base64-encoded string)
+      reader.readAsDataURL(file);
+    }
+  }
+  
+  
   ngOnInit(): void {
     this.loadTours();
+    this.authService.user$.subscribe(user => {
+      this.userId = user.id;});
   }
 
   loadTours(): void {
     this.tourService.getTours(this.currentPage, this.pageSize).subscribe(
       (data) => {
         this.tours = data.results;
-
+        console.log(data)
         this.totalCount = data.totalCount;
       },
       (error) => {
@@ -131,7 +207,8 @@ export class TourComponent implements OnInit {
         archivedDate: undefined,
         equipments: [],
         tourCheckpoints: [],
-        travelTimes: []
+        travelTimes: [],
+        authorId: this.userId
       };
     this.modalRef = this.modalService.open(this.tourModal);
   }
@@ -142,7 +219,7 @@ export class TourComponent implements OnInit {
       this.newCheckpoint = { ...checkpoint };
     } else {
       // Resetujemo podatke za novi checkpoint
-      this.newCheckpoint = { id: 0, checkpointName: '', checkpointDescription: '', latitude: undefined, longitude: undefined, image: '' };
+      this.newCheckpoint = { id: 0, checkpointName: '', checkpointDescription: '', latitude: undefined, longitude: undefined, image: undefined };
     }
 
     // Otvaranje modalnog dijaloga
@@ -155,7 +232,9 @@ export class TourComponent implements OnInit {
   openTravelTimeModal(): void {
     this.modalRef = this.modalService.open(this.travelTimeModal);
   }
-
+  openDailyAgendaModal(): void {
+    this.modalRef = this.modalService.open(this.dailyAgendaModal);
+  }
   onMapClick(event: { lat: number, lng: number }) {
     this.newCheckpoint.latitude = event.lat;
     this.newCheckpoint.longitude = event.lng;
@@ -365,6 +444,12 @@ export class TourComponent implements OnInit {
       t => this.selectedTour.travelTimes.push(t)
     );
   }
+  addDailyAgenda(): void {
+    
+    this.tourService.addNewDailyAgenda(this.newDailyAgenda, this.selectedTour.id).subscribe(
+      t => this.selectedTour.dailyAgendas.push(t)
+    );
+  }
   addSelectedEquipment(): void {
     if (this.selectedTour) {
       this.selectedEquipmentIds.forEach(equipmentId => {
@@ -426,6 +511,121 @@ export class TourComponent implements OnInit {
     }
 
   }
+
+  openEncounterModal(): void {
+    this.newEncounter = {
+      id: 0,
+      name: '',
+      description: '',
+      location: { latitude: 0, longitude: 0 },
+      xp: 0,
+      status: 'DRAFT',
+      type: 'SOCIAL',
+      authorId: this.userId,
+      usersWhoCompletedId: [],
+      isRequired: false
+    };
+  
+    this.modalRef = this.modalService.open(this.encounterModal, { size: 'lg' });
+  }
+
+  createEncounter(): void {
+    if (!this.newEncounter.name || !this.newEncounter.description) {
+      console.error('Ime i opis su obavezni!');
+      return;
+    }
+  
+    if (!this.selectedCheckpoint) {
+      console.error('Checkpoint nije odabran!');
+      return;
+    }
+  
+    console.log('Podaci za Encounter:', this.newEncounter);
+    // Kreiraj novi Encounter pozivom servisa
+    this.tourService.createEncounter(this.newEncounter).subscribe(
+      (response) => {
+        console.log('Encounter uspešno kreiran:', response);
+        this.loadEncounters();
+        this.closeModal(); // Zatvori modal
+      },
+      (error) => {
+        if (error.status) {
+          console.error(`HTTP Status Code: ${error.status}`);
+        }
+        if (error.error) {
+          console.error('Detalji greške sa servera:', error.error);
+        } else {
+          console.error('Greška prilikom kreiranja Encounter-a:', error);
+        }
+      }
+    );
+  }
+  
+  onCheckpointChange(): void {
+    if (!this.selectedCheckpoint) {
+      console.error('Checkpoint ID nije odabran!');
+      return;
+    }
+  
+    const selectedCheckpoint = this.selectedTourCheckpoints.find(cp => cp.id === this.selectedCheckpoint?.id);
+  
+    console.log('ID = ', this.selectedCheckpoint);
+    if (selectedCheckpoint) {
+      // Postavi latitude i longitude iz odabranog checkpoint-a
+      this.newEncounter.location.latitude = selectedCheckpoint.latitude!;
+      this.newEncounter.location.longitude = selectedCheckpoint.longitude!;
+      console.log('Checkpoint pronađen i lokacija je postavljena:', selectedCheckpoint);
+    } else {
+      console.error('Checkpoint sa datim ID-om nije pronađen!');
+    }
+  }
+  
+  loadEncounters(): void {
+    console.log("OVDE SE POZIVA");
+    console.log("ID ture ", this.selectedTour);
+    this.selectedCheckpoint = this.selectedTour.tourCheckpoints;
+    console.log("Broj checkpointa: ", this.selectedCheckpoint);
+    this.tourService.getEncounters(1, 11).subscribe((response) => {
+      // Pripremamo validne lokacije iz checkpointa
+      const selectedLocations = this.selectedTourCheckpoints
+        .filter(checkpoint => checkpoint.latitude !== undefined && checkpoint.longitude !== undefined)
+        .map(checkpoint => ({
+          latitude: checkpoint.latitude!,
+          longitude: checkpoint.longitude!
+        }));
+  
+      // Filtriramo encountere
+      this.encounters = response.results.filter(encounter =>
+        encounter.location && // Proveravamo da li encounter ima validnu lokaciju
+        selectedLocations.some(location =>
+          this.areLocationsEqual(location, encounter.location)
+        )
+      );
+  
+      console.log("FILTRIRANI ENCOUNTERI: ", this.encounters);
+    });
+  }
+  
+
+  areLocationsEqual(
+    loc1: { latitude: number | undefined; longitude: number | undefined },
+    loc2: { latitude: number | undefined; longitude: number | undefined }
+  ): boolean {
+    if (!loc1.latitude || !loc1.longitude || !loc2.latitude || !loc2.longitude) {
+      return false; // Ako neka od vrednosti nije definisana, lokacije nisu jednake
+    }
+  
+    const precision = 1e-6; // Preciznost za poređenje koordinata
+    return (
+      Math.abs(loc1.latitude - loc2.latitude) < precision &&
+      Math.abs(loc1.longitude - loc2.longitude) < precision
+    );
+  }
+  
+  
+  
+  
+  
   protected readonly faTrash = faTrash;
   protected readonly faPencil = faPencil;
   protected readonly faPlus = faPlus;
