@@ -1,7 +1,9 @@
-import { Component,OnInit} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { AdministrationService } from '../administration.service';
-import { PagedResults } from 'src/app/shared/model/paged-results.model';
+import { Wallet } from '../model/wallet.model';
 import { UserAccount } from '../model/user-account.model';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+
 
 @Component({
   selector: 'xp-user-account',
@@ -9,37 +11,47 @@ import { UserAccount } from '../model/user-account.model';
   styleUrls: ['./user-account.component.css']
 })
 export class UserAccountComponent implements OnInit {
-  
+
+  user: UserAccount | null = null; // Podaci o korisniku
+  wallet: Wallet | null = null; // Podaci o novčaniku
+  userId = 0;
+  userUsername = "";
+
+  constructor(
+    private administrationService: AdministrationService,
+    private authService: AuthService
+  ) {}
+
   ngOnInit(): void {
-    this.getUserAccount();
-    this.userAccount.push(this.user1);
+    this.authService.user$.subscribe(user=>{this.userId = user.id; this.userUsername = user.username});
+    this.loadUser(this.userUsername); // Pretpostavljeni username
+    this.loadWallet(this.userId);
   }
 
-  userAccount: UserAccount[] = [];
-  selectedUserAccount: UserAccount;
-  user1:UserAccount={id:0, firstName:"Nikola", lastName:"Lakic",motto:"moto1",biography:"biography1",photo:"photo"}
-  shouldRenderUserAccountForm: boolean = false;
-  shouldEdit: boolean = false;
+  // Učitavanje podataka o korisniku i njegovom novčaniku
+  loadUser(username: string): void {
+    
+    this.administrationService.getTouristProfile(username).subscribe({
+      next: (response : any) => {
+        this.user = response.value;
+        console.log(this.user);
+      },
+      error: (err) => {
+        console.error('Failed to fetch user profile:', err);
+      }
+    });
+  }
 
-
-  constructor(private service: AdministrationService) { }
-
-  getUserAccount(): void {
-    this.service.getUserAccount().subscribe({
-      next: (result: PagedResults<UserAccount>) => {
-        this.userAccount = result.results;
+  // Dobavljanje podataka o novčaniku
+  loadWallet(touristId: number): void {
+    console.log("Desio sam se")
+    this.administrationService.getWalletByTouristId(touristId).subscribe({
+      next: (wallet: Wallet) => {
+        this.wallet = wallet;
       },
       error: () => {
+        console.error('Failed to fetch wallet details.');
       }
-    })
+    });
   }
-
-  onEditClicked(userAccount: UserAccount): void {
-    this.selectedUserAccount = userAccount;
-    this.shouldRenderUserAccountForm = true;
-    this.shouldEdit = true;
-  }
-
-
-
 }

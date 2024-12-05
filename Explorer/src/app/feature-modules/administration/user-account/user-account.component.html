@@ -1,33 +1,46 @@
-<div id="tour-preferences">
-    <hr>
-    <div id="tour-preferences-details">
-      <table>
-        <thead>
-          <tr>
-              <th>FirstName</th>
-              <th>LastName</th>
-              <th>motto</th>
-              <th>biography</th>
-              <th>photo</th>
-          </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let tp of userAccount">
-          <td>{{tp.firstName}}</td>
-          <td>{{tp.lastName}}</td>
-          <td>{{tp.motto}}</td>
-          <td>{{tp.biography}}</td>
-          <td>{{tp.photo}}</td>
-          <td> 
-            <button color="primary" (click)="onEditClicked(tp)" mat-icon-button>
-              <mat-icon>edit</mat-icon>
-          </button>
-
-          </td>
-        </tr>
-      </tbody>
-      </table>
-    </div>
-    <hr>
-    <xp-user-account-form *ngIf="shouldRenderUserAccountForm" [shouldEdit]="shouldEdit" [userAccount]="selectedUserAccount" (userAccountUpdate) = "getUserAccount()"></xp-user-account-form>
+<div id="user-info" *ngIf="user; else loading">
+  <h2>User Information</h2>
+  <div class="info-section">
+    <p><strong>ID:</strong> {{ user.id }}</p>
+    <p><strong>Username:</strong> {{ user.username }}</p>
+    <p><strong>Password:</strong> {{ user.password }}</p>
+    <p><strong>Role:</strong> {{ user.role }}</p>
+    <p><strong>Active:</strong> {{ user.isActive ? 'Yes' : 'No' }}</p>
   </div>
+</div>
+
+<ng-template #loading>
+  <p>Loading user data...</p>
+</ng-template>
+
+<hr>
+
+<div id="wallet-info">
+  <h2>Wallet Information</h2>
+  <div class="info-section" *ngIf="wallet">
+    <p><strong>ID:</strong> {{ wallet.id }}</p>
+    <p><strong>Tourist ID:</strong> {{ wallet.touristId }}</p>
+    <p><strong>Adventure Coins:</strong> {{ wallet.adventureCoins }}</p>
+  </div>
+  <div *ngIf="!wallet">
+    <p>Loading wallet information...</p>
+  </div>
+</div>
+
+<!--
+<h3>Transactions</h3>
+  <div *ngIf="wallet?.transactions?.length > 0">
+    <ul>
+      <li *ngFor="let transaction of wallet.transactions">
+        <p><strong>Amount:</strong> {{ transaction.amount }}</p>
+        <p><strong>Description:</strong> {{ transaction.description }}</p>
+        <p><strong>Transaction Time:</strong> {{ transaction.transactionTime | date:'short' }}</p>
+        <p><strong>Administrator ID:</strong> {{ transaction.administratorId }}</p>
+        <p><strong>Wallet ID:</strong> {{ transaction.walletID }}</p>
+      </li>
+    </ul>
+  </div>
+  <div *ngIf="wallet?.transactions?.length === 0">
+    <p>No transactions available.</p>
+  </div>
+-->

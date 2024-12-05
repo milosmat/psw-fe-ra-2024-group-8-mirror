@@ -30,7 +30,8 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
     UserAccountComponent,
     UserAccountFormComponent,
     EncounterComponent,
-    TourProblemsComponent
+    TourProblemsComponent,
+    
   ],
   imports: [
     CommonModule,

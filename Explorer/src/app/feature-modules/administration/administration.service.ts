@@ -10,6 +10,7 @@ import {Encounter} from "./model/encounter.model";
 import {TourProblem, ProblemComment} from "../marketplace/model/tour-problem";
 import {TourDTO} from "../tour-authoring/model/tour.model";
 import { User } from '../../infrastructure/auth/model/user.model';
+import { Wallet } from './model/wallet.model';
 
 @Injectable({
   providedIn: 'root'
@@ -111,4 +112,14 @@ export class AdministrationService {
     );
   }
 
+  getTouristProfile(username : string):Observable<UserAccount>{
+    return this.http.get<UserAccount>(`${environment.apiHost}tourist/allTourists/${username}`);
+  }
+
+  getWalletByTouristId(touristId: number): Observable<Wallet> {
+    console.log("Desio sam se");
+    return this.http.get<Wallet>(`${environment.apiHost}tourist/wallet/byTouristId/${touristId}`);
+  }
+  
+  
 }

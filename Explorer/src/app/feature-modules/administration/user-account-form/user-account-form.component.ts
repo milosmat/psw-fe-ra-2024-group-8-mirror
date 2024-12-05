@@ -18,10 +18,10 @@ export class UserAccountFormComponent {
   constructor(private service: AdministrationService) { }
 
   ngOnChanges(): void {
-    this.userForm.reset();
+   // this.userForm.reset();
     /*if (this.shouldEdit) {
       this.preferencesForm.patchValue(this.tourPreferences);
-    }*/
+    }*//*
       if (this.shouldEdit && this.userAccount) {
         this.userForm.patchValue({
             firstName: this.userAccount.firstName,
@@ -49,6 +49,7 @@ export class UserAccountFormComponent {
       .map(tag => tag.trim())    
       .filter(tag => tag.length > 0); 
   */
+ /*
     const userAccount: UserAccount = {
       firstName: this.userForm.value.firstName || "",
       lastName: this.userForm.value.lastName ||  "",
@@ -60,7 +61,7 @@ export class UserAccountFormComponent {
     userAccount.id = this.userAccount.id;
     this.service.updateUserAccount(userAccount).subscribe({
       next: () => { this.userAccountUpdate.emit();}
-    });
+    });*/
   }
 
 }

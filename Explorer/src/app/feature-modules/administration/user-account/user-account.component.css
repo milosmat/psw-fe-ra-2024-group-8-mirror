@@ -1,38 +1,97 @@
-p {
-    font-size: 20px;
-}
-
-table {
-    border-collapse: collapse;
-    font-size: 0.9em;
-    font-family: sans-serif;
-    min-width: 300px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
-}
-
-thead tr {
-    background-color: #3f51b5;
-    color: #ffffff;
-    text-align: left;
-}
-
-th, td {
-    padding: 12px 15px;
-}
-
-tbody tr {
-    border-bottom: 1px solid #dddddd;
-}
-
-tbody tr:nth-of-type(even) {
-    background-color: #f3f3f3;
-}
-
-tbody tr:last-of-type {
-    border-bottom: 2px solid #3f51b5;
-}
-
-tbody tr.active-row {
+/* Opšti stilovi */
+.info-section {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+  }
+  
+  #user-info, #wallet-info {
+    margin-top: 40px;
+  }
+  
+  h2 {
+    font-size: 23px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  /* Stilovi za tekstualne informacije */
+  .info-section p {
+    font-size: 18px;
+    margin: 10px 0;
+  }
+  
+  strong {
     font-weight: bold;
-    color: #3f51b5;
-}
+  }
+  
+  /* Stil za loading stanje */
+  #user-info .info-section p, #wallet-info .info-section p {
+    font-size: 16px;
+    color: gray;
+  }
+  
+  /* Stilovi za dugme */
+  .start-btn {
+    background-color: darkolivegreen;
+    color: white;
+    padding: 10px 20px;
+    margin: 20px auto;
+    display: block;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  
+  .start-btn:hover {
+    background-color: #556b2f; /* Tamnija nijansa za hover */
+  }
+  
+  /* Za kartice i dugmadi */
+  button[mat-raised-button] {
+    background-color: #556b2f; /* Tamnija nijansa */
+    color: white;
+    border-radius: 5px;
+    font-weight: bold;
+    padding: 12px 20px;
+    text-align: center;
+    display: block;
+    margin: 30px auto;
+  }
+  
+  /* Stil za profil slike */
+  .profile-picture {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  
+  .profile-picture img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+  
+  /* Stil za komentare i ocene */
+  .comment-section {
+    margin-left: 30px;
+  }
+  
+  .comment-section p {
+    margin: 8px 0;
+    font-size: small;
+    color: #555;
+  }
+  
+  .star-c {
+    color: rgb(223, 171, 0);
+    font-size: 15px;
+    text-align: center;
+    margin-bottom: -11px;
+  }
+  
