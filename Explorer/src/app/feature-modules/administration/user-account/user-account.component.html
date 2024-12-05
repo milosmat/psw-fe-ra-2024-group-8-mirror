@@ -4,7 +4,9 @@
     <p><strong>ID:</strong> {{ user.id }}</p>
     <p><strong>Username:</strong> {{ user.username }}</p>
     <p><strong>Password:</strong> {{ user.password }}</p>
-    <p><strong>Role:</strong> {{ user.role }}</p>
+    <p><strong>Role:</strong> 
+      {{ user.role === 0 ? 'Administrator' : (user.role === 1 ? 'Author' : 'Tourist') }}
+    </p>
     <p><strong>Active:</strong> {{ user.isActive ? 'Yes' : 'No' }}</p>
   </div>
 </div>
