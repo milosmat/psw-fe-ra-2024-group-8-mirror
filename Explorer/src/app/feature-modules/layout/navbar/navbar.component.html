@@ -42,15 +42,15 @@
         <button *ngIf="user && user.role === 'tourist'" mat-button class="custom-button" [routerLink]="['followers']">{{ 'NAVBAR.FOLLOWERS' | translate }}</button>
         <button *ngIf="user && user.role === 'tourist'" mat-button class="custom-button" [routerLink]="['market']">{{ 'NAVBAR.TOURS_MARKET' | translate }}</button>
         <button *ngIf="user && (user.role === 'author' || user.role === 'tourist' || user.role === 'administrator')" mat-button class="custom-button" [routerLink]="['tour-problems']">{{ 'NAVBAR.TOUR_PROBLEMS' | translate }}</button>
-        <button  mat-button class="custom-button" [routerLink]="['home-page']">HomePage</button>
-        <button *ngIf="user && user.role === 'author'" mat-button class="custom-button" [routerLink]="['sales']">Sales</button>
-        <button *ngIf="user && user.role === 'author'" mat-button class="custom-button" [routerLink]="['coupon']">Coupon</button>
-        <button  mat-button class="custom-button" [routerLink]="['game-menu']">Game</button>
+        <button  mat-button class="custom-button" [routerLink]="['home-page']">{{ 'NAVBAR.HOMEPAGE' | translate }}</button>
+        <button *ngIf="user && user.role === 'author'" mat-button class="custom-button" [routerLink]="['sales']">{{ 'NAVBAR.SALES' | translate }}</button>
+        <button *ngIf="user && user.role === 'author'" mat-button class="custom-button" [routerLink]="['coupon']">{{ 'NAVBAR.COUPONS' | translate }}</button>
+        <button  mat-button class="custom-button" [routerLink]="['game-menu']">{{ 'NAVBAR.GAME' | translate }}</button>
         <button *ngIf="user && user.role === 'author'" mat-button class="custom-button" [routerLink]="['bundle']">Bundle</button>
 
-        <button *ngIf="user && user.role === 'tourist'" mat-button class="custom-button" [routerLink]="['paceges-publ']">Pacages</button>
+        <button *ngIf="user && user.role === 'tourist'" mat-button class="custom-button" [routerLink]="['paceges-publ']">{{ 'NAVBAR.PACAGES' | translate }}</button>
 
-        <button *ngIf="user && user.role ==='tourist'" mat-button class="custom-button" [routerLink]="['available-coupons']">Coupons</button>
+        <button *ngIf="user && user.role ==='tourist'" mat-button class="custom-button" [routerLink]="['available-coupons']">{{ 'NAVBAR.COUPONS' | translate }}</button>
 
         <div class="navbar-spacer"></div>
 
